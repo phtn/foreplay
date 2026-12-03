@@ -16,14 +16,18 @@ export function UpcomingTournaments({ upcoming }: { upcoming: ListedTournament[]
     <section aria-labelledby='upcoming-tournaments-heading' className='space-y-6 pb-10 pt-6 md:pt-8'>
       <div className='flex flex-wrap items-end justify-between gap-4 px-1'>
         <div className='space-y-2'>
-          <p className='font-ios text-xs uppercase tracking-widest text-hermes dark:text-primary'>Explore the field</p>
-          <h2 id='upcoming-tournaments-heading' className='font-poly text-2xl font-semibold sm:text-3xl'>
+          <p className='font-ios text-xs uppercase tracking-widest text-hermes dark:text-muted-foreground opacity-0'>
+            Explore the field
+          </p>
+          <h2 id='upcoming-tournaments-heading' className='font-poly text-xl font-semibold sm:text-2xl'>
             Upcoming Tournaments
           </h2>
-          <p className='text-sm text-muted-foreground sm:text-base'>Find your next event and see what is open for entry.</p>
+          <p className='text-sm text-muted-foreground sm:text-base opacity-0'>
+            Find your next event and see what is open for entry.
+          </p>
         </div>
         {upcoming.length > 0 ? (
-          <p className='font-ios text-xs uppercase tracking-wider text-muted-foreground'>
+          <p className='font-ios text-xs uppercase tracking-wider text-muted-foreground portrait:hidden'>
             {upcoming.length} {upcoming.length === 1 ? 'event' : 'events'} ahead
           </p>
         ) : null}
@@ -67,7 +71,7 @@ function UpcomingTournamentCard({ tournament }: { tournament: ListedTournament }
           <p className='font-ios text-[11px] uppercase tracking-wider text-muted-foreground'>
             {weekdayFormatter.format(eventDate)} · {timeFormatter.format(eventDate)}
           </p>
-          <h3 className='font-poly text-lg leading-snug text-foreground sm:text-xl'>{tournament.title}</h3>
+          <h3 className='font-poly text-lg leading-snug text-foreground sm:text-xl capitalize'>{tournament.title}</h3>
         </div>
       </div>
 
@@ -89,13 +93,18 @@ function UpcomingTournamentCard({ tournament }: { tournament: ListedTournament }
           </div>
           <div className='text-end'>
             <p className='font-ios text-[10px] uppercase tracking-wider text-muted-foreground'>Field</p>
-            <p className='mt-1 text-foreground'>{formatSlotsLabel(tournament.registered_slots, tournament.slots_limit)}</p>
+            <p className='mt-1 text-foreground'>
+              {formatSlotsLabel(tournament.registered_slots, tournament.slots_limit)}
+            </p>
           </div>
         </div>
         <Link
           href={`/tournaments/${encodeURIComponent(tournament.id)}`}
-          className={cn(buttonVariants({ size: 'lg', variant: isFull ? 'outline' : 'default' }), 'w-full justify-between rounded-lg')}>
-          <span>{isFull ? 'View tournament' : 'Explore tournament'}</span>
+          className={cn(
+            buttonVariants({ size: 'lg', variant: isFull ? 'outline' : 'default' }),
+            'w-full justify-between rounded-lg font-poly text-white'
+          )}>
+          <span>{isFull ? 'View Tournament' : 'Explore Tournament'}</span>
           <Icon name='arrow-right' className='size-4' />
         </Link>
       </div>
