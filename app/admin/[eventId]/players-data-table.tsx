@@ -248,6 +248,19 @@ const isCurrentStatusAction = (row: EventSubscriptionTableRow, action: StatusMen
   return row.subscriptionStatus === action
 }
 
+async function confirmEntryPayment(
+  eventId: string,
+  subscriptionId: string,
+  user: ReturnType<typeof useFirebaseUser>['user']
+) {
+  if (!user) {
+    throw new Error('Your admin session is still loading. Try again in a moment.')
+  }
+
+  const firebaseIdToken = await user.getIdToken(true)
+  await confirmSubscription({ eventId, subscriptionId }, firebaseIdToken)
+}
+
 function SubscriptionStatusActions({
   eventId,
   row,
@@ -277,12 +290,7 @@ function SubscriptionStatusActions({
         }
 
         if (action === 'confirm_payment') {
-          if (!user) {
-            throw new Error('Your admin session is still loading. Try again in a moment.')
-          }
-
-          const firebaseIdToken = await user.getIdToken(true)
-          await confirmSubscription(input, firebaseIdToken)
+          await confirmEntryPayment(eventId, row.subscriptionId, user)
         } else {
           const token = row.entryType ? await user?.getIdToken() : undefined
           if (action === 'undo') {
@@ -785,7 +793,8 @@ export function PlayersDataTable({ eventId, eventTitle, rows }: PlayersDataTable
             contactEmail={row.original.contactEmail ?? undefined}
             receiptUrl={row.original.receiptUrl}
             reference={row.original.reference}
-            status={formatStatus(row.original.paymentStatus)}
+            paymentConfirmed={isCurrentStatusAction(row.original, 'confirm_payment')}
+            onConfirmPayment={() => confirmEntryPayment(eventId, row.original.subscriptionId, user)}
             teamName={row.original.teamName}
             uploadedAt={row.original.createdAt}
           />

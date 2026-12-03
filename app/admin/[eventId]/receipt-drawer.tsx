@@ -5,14 +5,15 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 interface ReceiptDrawerProps {
   amount?: number
   contactEmail?: string
   receiptUrl: string | null
   reference: string
-  status: string
+  paymentConfirmed: boolean
+  onConfirmPayment: () => Promise<void>
   teamName: string
   uploadedAt?: number
 }
@@ -28,12 +29,18 @@ export function ReceiptDrawer({
   contactEmail,
   receiptUrl,
   reference,
+  paymentConfirmed,
+  onConfirmPayment,
   teamName,
   uploadedAt
 }: ReceiptDrawerProps) {
   const [open, setOpen] = useState(false)
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null)
   const [isHovering, setIsHovering] = useState(false)
+  const [confirmationError, setConfirmationError] = useState(false)
+  const [isConfirming, startConfirmation] = useTransition()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const imagePreviewFailed = failedPreviewUrl === receiptUrl
 
   useEffect(() => {
@@ -41,8 +48,10 @@ export function ReceiptDrawer({
       return
     }
 
+    const trigger = triggerRef.current
     const previousOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
+    closeButtonRef.current?.focus()
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -55,8 +64,23 @@ export function ReceiptDrawer({
     return () => {
       document.documentElement.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
+      trigger?.focus()
     }
   }, [open])
+
+  function handleConfirmPayment() {
+    if (isConfirming || paymentConfirmed) return
+
+    setConfirmationError(false)
+    startConfirmation(async () => {
+      try {
+        await onConfirmPayment()
+        setOpen(false)
+      } catch {
+        setConfirmationError(true)
+      }
+    })
+  }
 
   if (!receiptUrl) {
     return <span className='font-ios text-xs text-muted-foreground tracking-widest'>N/A</span>
@@ -65,9 +89,13 @@ export function ReceiptDrawer({
   return (
     <>
       <button
+        ref={triggerRef}
         type='button'
         className='font-okx text-xs md:text-xs text-sky-700 gap-1 transition-colors hover:text-sky-600 dark:text-sky-300 dark:hover:text-sky-200 flex items-center'
-        onClick={() => setOpen(true)}>
+        onClick={() => {
+          setConfirmationError(false)
+          setOpen(true)
+        }}>
         <span>View</span>
         <Icon name='receipt' className='size-4' />
       </button>
@@ -99,6 +127,7 @@ export function ReceiptDrawer({
                 <p className='truncate font-ios text-xs text-muted-foreground tracking-widest'>{reference}</p>
               </div>
               <Button
+                ref={closeButtonRef}
                 type='button'
                 variant='ghost'
                 size='icon-sm'
@@ -159,9 +188,19 @@ export function ReceiptDrawer({
                 <span>Open external</span>
                 <Icon name='external-fill' />
               </a>
-              <Button type='button' variant='ghost' className='h-12' onClick={() => setOpen(false)}>
-                Close
+              <Button
+                type='button'
+                className='h-12 bg-foreground text-background hover:bg-foreground/80'
+                disabled={isConfirming || paymentConfirmed}
+                aria-busy={isConfirming}
+                onClick={handleConfirmPayment}>
+                {isConfirming ? 'Confirming…' : paymentConfirmed ? 'Payment confirmed' : 'Confirm payment'}
               </Button>
+              {confirmationError ? (
+                <p role='alert' className='text-sm text-destructive sm:col-span-2'>
+                  Unable to confirm payment. Try again.
+                </p>
+              ) : null}
             </div>
           </aside>
         </div>
