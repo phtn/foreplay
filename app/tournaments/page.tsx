@@ -13,17 +13,12 @@ async function loadTournamentOverview() {
   const published = tournaments.flatMap((tournament) =>
     tournament.id && tournament.published !== false ? [{ ...tournament, id: tournament.id }] : []
   )
-  // Convex returns these records in creation order. Publication has no timestamp.
-  const featuredTournament = published.at(-1)
-  const now = Date.now()
-  const upcoming = published
-    .filter(
-      (tournament) =>
-        tournament._id !== featuredTournament?._id &&
-        Number.isFinite(tournament.gate_open_at) &&
-        tournament.gate_open_at >= now
-    )
+  const scheduled = published
+    .filter((tournament) => Number.isFinite(tournament.gate_open_at))
     .sort((left, right) => left.gate_open_at - right.gate_open_at)
+  const now = Date.now()
+  const [nextTournament, ...upcoming] = scheduled.filter((tournament) => tournament.gate_open_at >= now)
+  const featuredTournament = nextTournament ?? scheduled.at(-1) ?? published.at(-1)
   const assets =
     featuredTournament && (featuredTournament.ticket_logo_url || featuredTournament.cover_photo_url)
       ? await fetchQuery(api.tournaments.q.getForEditing, { id: featuredTournament.id })

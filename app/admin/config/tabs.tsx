@@ -42,7 +42,7 @@ export const Tabs = ({ tabs, className }: TabsProps) => {
           <Root.Tab
             key={tab.value}
             className={cn(
-              'group relative flex h-11 min-w-0 cursor-pointer items-center justify-center rounded-md px-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-active:text-background md:px-2'
+              'group relative flex h-11 min-w-0 cursor-pointer items-center justify-center rounded-md px-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors aria-[selected=false]:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-active:text-background md:px-2'
             )}
             value={tab.value}>
             <Icon name={tab.icon} className='size-5 md:hidden' />
