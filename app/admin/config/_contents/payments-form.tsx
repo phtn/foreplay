@@ -412,7 +412,7 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
         <DrawerHeader className='gap-3 border-b border-border/60 px-4 pb-4 text-start sm:px-6'>
           <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1'>
             <DrawerTitle className='wrap-break-word font-okx text-lg font-semibold'>
-              {isCreating ? 'Add payment destination' : isEditing ? 'Edit payment destination' : 'Payment details'}
+              {isCreating ? 'Add Payment Destination' : isEditing ? 'Edit Payment Destination' : 'Payment Details'}
             </DrawerTitle>
             <div className='flex shrink-0 items-center gap-2'>
               {!isEditing && selectedPaymentMethod ? (
@@ -442,11 +442,8 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
             ) : null}
           </div>
           {isEditing ? (
-            <div className='grid min-w-0 justify-items-end gap-1 text-end'>
+            <div className='grid min-w-0 justify-items-start gap-2 text-start py-1'>
               <div className='flex items-center gap-2'>
-                <Label id='payment-active-label' htmlFor='payment-active'>
-                  Active destination
-                </Label>
                 <Switch
                   id='payment-active'
                   checked={formValues.isActive}
@@ -455,6 +452,9 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
                   disabled={isSubmitting}
                   onCheckedChange={(value) => updateFormValue('isActive', value)}
                 />
+                <Label id='payment-active-label' htmlFor='payment-active'>
+                  Activate
+                </Label>
               </div>
               <p
                 id='payment-active-help'
@@ -609,7 +609,7 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
                 <Button
                   type='button'
                   variant='outline'
-                  className='h-11 justify-center'
+                  className='h-11 justify-center font-poly font-semibold'
                   disabled={isSubmitting}
                   onClick={() => {
                     if (selectedPaymentMethod) {
@@ -621,7 +621,10 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
                   }}>
                   Cancel
                 </Button>
-                <Button type='submit' className='h-11 justify-center' disabled={isSubmitting}>
+                <Button
+                  type='submit'
+                  className='h-11 justify-center font-poly font-semibold text-white pe-5'
+                  disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
                       <Icon name='spinner-ring' className='size-4' />
@@ -629,7 +632,7 @@ export function PaymentsForm({ adminUid, paymentMethods, tournaments }: Payments
                     </>
                   ) : (
                     <>
-                      <Icon name='check' className='size-4' />
+                      <Icon name='check' className='size-4 opacity-0' />
                       <span>Save</span>
                     </>
                   )}
