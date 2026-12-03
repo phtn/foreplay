@@ -168,14 +168,14 @@ export function EventSponsorsDrawer({ eventTitle, sponsorList, tournamentId }: E
         <TooltipContent side='top'>{configured ? 'Edit sponsors' : 'Add sponsors'}</TooltipContent>
       </Tooltip>
 
-      <DrawerContent className='[--drawer-content-width:calc(100vw-1rem)] sm:[--drawer-content-width:46rem] rounded-lg'>
+      <DrawerContent className='@container rounded-lg [--drawer-content-width:calc(100vw-1rem)] data-[swipe-axis=x]:sm:[--drawer-content-width:calc(100vw/3)]'>
         <DrawerHeader className='flex-row items-start justify-between gap-4 border-b border-border/60 border-dashed pb-4 text-left'>
           <div className='min-w-0 space-y-1'>
             <p className='font-ios text-xs uppercase tracking-widest text-rose-700 dark:text-rose-400'>
               Tournament sponsors
             </p>
             <DrawerTitle className='truncate font-poly text-xl'>{eventTitle}</DrawerTitle>
-            <DrawerDescription className='font-ios text-xs whitespace-nowrap'>
+            <DrawerDescription className='font-ios text-xs'>
               {drafts.length
                 ? `${drafts.length} sponsor${drafts.length === 1 ? '' : 's'} in this list`
                 : 'Build the sponsor list for this tournament'}
@@ -302,10 +302,10 @@ function SponsorEditor({
   const fieldId = `event-sponsor-${sponsor.key}`
 
   return (
-    <fieldset className='grid gap-4 bg-background p-4 shadow-sm'>
+    <fieldset className='grid min-w-0 gap-4 bg-background p-4 shadow-sm'>
       <legend className='sr-only'>Sponsor {index + 1}</legend>
 
-      <div className='flex items-start justify-between gap-4'>
+      <div className='flex flex-wrap items-start justify-between gap-3'>
         <div>
           <p className='font-okx font-medium text-xs uppercase tracking-widest'>Sponsor {index + 1}</p>
           <p className='mt-1 text-xs text-muted-foreground tracking-widest'>
@@ -339,7 +339,7 @@ function SponsorEditor({
         </div>
       </div>
 
-      <div className='grid gap-4 sm:grid-cols-2'>
+      <div className='grid gap-4 @sm:grid-cols-2'>
         <SponsorInput
           id={`${fieldId}-value`}
           label='Sponsor'

@@ -6,6 +6,7 @@ export const paymentMethodSchema = v.object({
   bankOrEwallet: v.string(),
   accountName: v.string(),
   accountNumber: v.string(),
+  tournamentId: v.optional(v.id('tournaments')),
   qrCodeStorageId: v.optional(v.id('_storage')),
   qrCodeContent: v.optional(v.string()),
   isActive: v.optional(v.boolean()),

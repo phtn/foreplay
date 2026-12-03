@@ -24,6 +24,7 @@ import {
   type ToneSetConfig
 } from '@/lib/tones'
 import { fetchMutation } from 'convex/nextjs'
+import { ConvexError } from 'convex/values'
 import { revalidatePath } from 'next/cache'
 
 const claimKeyPattern = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
@@ -141,6 +142,7 @@ type SaveManualPaymentMethodInput = {
   bankOrEwallet: string
   accountName: string
   accountNumber: string
+  tournamentId?: Id<'tournaments'>
   qrCodeStorageId?: Id<'_storage'>
   qrCodeContent?: string
   isActive: boolean
@@ -189,10 +191,10 @@ function formatEventDate(date: string, time: string) {
   }).format(new Date(`${date}T${time}:00+08:00`))
 }
 
-export async function generatePaymentMethodQrUploadUrl() {
+export async function generatePaymentMethodQrUploadUrl(firebaseIdToken: string) {
   await requireAdminSession()
 
-  return await fetchMutation(api.paymentMethods.m.generateQrCodeUploadUrl)
+  return await fetchMutation(api.paymentMethods.m.generateQrCodeUploadUrl, {}, { token: firebaseIdToken })
 }
 
 export async function generateEventAssetUploadUrl() {
@@ -201,14 +203,19 @@ export async function generateEventAssetUploadUrl() {
   return await fetchMutation(api.tournaments.m.generateAssetUploadUrl)
 }
 
-export async function saveManualPaymentMethod(input: SaveManualPaymentMethodInput) {
+export async function saveManualPaymentMethod(input: SaveManualPaymentMethodInput, firebaseIdToken: string) {
   await requireAdminSession()
 
-  const paymentMethodId = await fetchMutation(api.paymentMethods.m.upsertManual, input)
-
-  revalidatePath('/admin/config')
-
-  return { paymentMethodId }
+  try {
+    const paymentMethodId = await fetchMutation(api.paymentMethods.m.upsertManual, input, { token: firebaseIdToken })
+    revalidatePath('/admin/config')
+    return { paymentMethodId }
+  } catch (error) {
+    if (error instanceof ConvexError && typeof error.data === 'string') {
+      return { error: error.data }
+    }
+    throw error
+  }
 }
 
 export async function saveProductOrderTonesConfig(

@@ -79,7 +79,7 @@ const Page = async ({ params, searchParams }: PageProps) => {
     tournamentId: tourId,
     userIds
   })
-  const paymentMethodPromise = fetchQuery(api.paymentMethods.q.getActiveManual)
+  const paymentMethodPromise = fetchQuery(api.paymentMethods.q.getActiveManual, { tournamentSlug: tourId })
 
   const [tournament, users, subscription, currentEntries, paymentMethod] = await Promise.all([
     tournamentPromise,

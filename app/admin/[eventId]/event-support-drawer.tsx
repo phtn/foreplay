@@ -154,14 +154,14 @@ export function EventSupportDrawer({ eventTitle, support, tournamentId }: EventS
         </TooltipContent>
       </Tooltip>
 
-      <DrawerContent className='[--drawer-content-width:calc(100vw-0.5rem)] sm:[--drawer-content-width:44rem] md:[--drawer-content-width:48rem] rounded-lg'>
+      <DrawerContent className='rounded-lg [--drawer-content-width:calc(100vw-0.5rem)] data-[swipe-axis=x]:sm:[--drawer-content-width:calc(100vw/3)]'>
         <DrawerHeader className='flex-row items-start justify-between gap-4 border-b border-border/60 border-dashed pb-4 text-left'>
           <div className='min-w-0 space-y-1'>
             <p className='font-ios text-xs uppercase tracking-widest text-violet-700 dark:text-violet-400'>
               Tournament support
             </p>
             <DrawerTitle className='truncate font-poly text-xl'>{eventTitle}</DrawerTitle>
-            <DrawerDescription className='font-ios text-xs whitespace-nowrap'>
+            <DrawerDescription className='font-ios text-xs'>
               Add the contact guests can reach for event help.
             </DrawerDescription>
           </div>

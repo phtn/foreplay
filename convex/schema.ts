@@ -29,7 +29,8 @@ export default defineSchema({
   orders: defineTable(orderSchema).index('by_refNumber', ['refNumber']),
   paymentMethods: defineTable(paymentMethodSchema)
     .index('by_kind', ['kind'])
-    .index('by_kind_active', ['kind', 'isActive']),
+    .index('by_kind_active', ['kind', 'isActive'])
+    .index('by_kind_and_isActive_and_tournamentId', ['kind', 'isActive', 'tournamentId']),
   podiumAwards: defineTable(podiumAwardSchema)
     .index('by_tournamentId', ['tournament_id'])
     .index('by_tournamentId_awardKey_position', ['tournament_id', 'award_key', 'position']),
