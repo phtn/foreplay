@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 
 type Point = { x: number; y: number }
 type View = Point & { scale: number }
@@ -29,7 +29,7 @@ export function ReceiptZoom({
   const start = useRef<Point | null>(null)
   const swiping = useRef(false)
 
-  function update(next: View) {
+  const update = useCallback((next: View) => {
     const host = surface.current
     const art = host?.querySelector<HTMLElement>('[data-receipt-art]:not([aria-hidden="true"] *)')
     const scale = clamp(next.scale, 1, maxZoom)
@@ -40,9 +40,9 @@ export function ReceiptZoom({
     }
     view.current = bounded
     setValue(bounded)
-  }
+  }, [])
 
-  function zoom(scale: number, previous?: Point, current = previous) {
+  const zoom = useCallback((scale: number, previous?: Point, current = previous) => {
     const host = surface.current
     if (!host) return
     const old = view.current
@@ -56,7 +56,13 @@ export function ReceiptZoom({
       x: b.x - center.x - (a.x - center.x - old.x) * ratio,
       y: b.y - center.y - (a.y - center.y - old.y) * ratio
     })
-  }
+  }, [update])
+
+  const reset = useCallback(() => setValue(fit), [])
+
+  useEffect(() => {
+    if (value === fit) view.current = fit
+  }, [value])
 
   useEffect(() => {
     const host = surface.current
@@ -74,7 +80,7 @@ export function ReceiptZoom({
     }
     host.addEventListener('wheel', wheel, { passive: false })
     return () => host.removeEventListener('wheel', wheel)
-  }, [])
+  }, [update, zoom])
 
   function down(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || (event.pointerType === 'mouse' && view.current.scale === 1)) return
@@ -137,13 +143,13 @@ export function ReceiptZoom({
         onLostPointerCapture={end}>
         {children({
           zoomed: value.scale > 1,
-          reset: () => update(fit),
+          reset,
           transform: value.scale === 1 ? {} : {
             transform: `translate(${value.x}px, ${value.y}px) scale(${value.scale})`
           }
         })}
       </div>
-      {footer?.(() => update(fit))}
+      {footer?.(reset)}
     </div>
   )
 }
