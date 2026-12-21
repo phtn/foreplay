@@ -1,11 +1,12 @@
 'use client'
 
-import { Lens } from '@/components/layouts/lens'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { ReceiptPdfPreview } from './receipt-pdf-preview'
+import { ReceiptZoom } from './receipt-zoom'
 
 interface ReceiptDrawerProps {
   amount?: number
@@ -36,12 +37,11 @@ export function ReceiptDrawer({
 }: ReceiptDrawerProps) {
   const [open, setOpen] = useState(false)
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null)
-  const [isHovering, setIsHovering] = useState(false)
   const [confirmationError, setConfirmationError] = useState(false)
   const [isConfirming, startConfirmation] = useTransition()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
-  const imagePreviewFailed = failedPreviewUrl === receiptUrl
+  const showPdf = receiptUrl && (failedPreviewUrl === receiptUrl || /\.pdf(?:[?#]|$)/i.test(receiptUrl))
 
   useEffect(() => {
     if (!open) {
@@ -153,28 +153,26 @@ export function ReceiptDrawer({
 
             <div className='min-h-0 flex-1 overflow-hidden bg-slate-950/5 p-0 sm:p-5'>
               <div className='flex h-full min-h-0 items-center justify-center border-border/70 bg-white p-4 sm:p-6 md:rounded-xl md:border'>
-                {imagePreviewFailed ? (
-                  <div className='flex min-h-80 flex-col items-center justify-center gap-3 p-6 text-center text-slate-900'>
-                    <Icon name='file' className='size-8 text-slate-500' />
-                    <p className='text-sm'>This receipt cannot be previewed inline.</p>
-                    <a href={receiptUrl} target='_blank' rel='noreferrer' className='text-sm font-medium text-sky-700'>
-                      Open in a new tab
-                    </a>
-                  </div>
+                {showPdf ? (
+                  <ReceiptPdfPreview key={receiptUrl} url={receiptUrl} />
                 ) : (
-                  <Lens hovering={isHovering} setHovering={setIsHovering}>
-                    <div className='relative size-full min-h-0 max-w-full md:h-[90%] md:w-[90%]'>
-                      <Image
-                        src={receiptUrl}
-                        alt='Payment receipt'
-                        fill
-                        unoptimized
-                        sizes='(min-width: 640px) 32rem, 100vw'
-                        className='_rounded-lg bg-white object-contain'
-                        onError={() => setFailedPreviewUrl(receiptUrl)}
-                      />
-                    </div>
-                  </Lens>
+                  <ReceiptZoom key={receiptUrl}>
+                    {({ transform }) => (
+                      <div className='flex size-full min-h-0 min-w-0 items-center justify-center' style={transform}>
+                        <Image
+                          data-receipt-art
+                          src={receiptUrl}
+                          alt='Payment receipt'
+                          width={1600}
+                          height={1600}
+                          unoptimized
+                          draggable={false}
+                          className='h-auto w-auto max-h-full max-w-full bg-white object-contain'
+                          onError={() => setFailedPreviewUrl(receiptUrl)}
+                        />
+                      </div>
+                    )}
+                  </ReceiptZoom>
                 )}
               </div>
             </div>
